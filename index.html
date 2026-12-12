@@ -31,7 +31,7 @@ function simulate(rate,delay,cap){
 <div class=metrics><div class=lime>━ Actual<b id=a></b></div><div class=blue>┄ Reported<b id=b></b></div><div>Unreported<b id=g></b></div><div class=orange>Over limit<b id=o></b></div></div>
 <svg viewBox="0 0 660 230" role=img aria-label="Actual and reported shares over time with a horizontal 1000 share limit" id=chart></svg>
 <input aria-label="Inspect millisecond" id=time type=range min=0 max=160 value=28>
-<div class=row><button id=play>▶ Replay</button><span id=status></span><small id=end></small></div></article></main>
+<div class=row><button id=play>Replay</button><span id=status></span><small id=end></small></div></article></main>
 <section id=insight aria-live=polite></section>
 <details id=study><summary>After the Headlines · Evidence, assumptions & limitations</summary>
 <p><b>What happened?</b> The <a href="https://www.sec.gov/newsroom/press-releases/2013-222">SEC account</a> describes defective routing software that failed to recognize completed fills. Over four million orders followed just 212 customer orders in 45 minutes. This model isolates delayed reporting. It does not reproduce the software defect or estimate historical losses.</p>
@@ -43,16 +43,16 @@ function simulate(rate,delay,cap){
 const el=id=>document.getElementById(id),put=(id,s)=>el(id).textContent=s
 const delay=el('delay'),rate=el('rate'),cap=el('cap'),time=el('time')
 let timer,rows
-function pause(){clearInterval(timer);timer=null;put('play','▶ Replay')}
+function pause(){clearInterval(timer);timer=null;put('play','Replay')}
 function draw(){
  const D=+delay.value,R=+rate.value,C=cap.checked,T=+time.value
  const result=simulate(R,D,C);rows=result.rows
  const row=rows[T],last=rows.at(-1),base=simulate(R,D,false).rows.at(-1)
  put('d',D+' ms');put('r',R);put('clock','t = '+T+' ms');put('rule',C?'Check every batch before buying. Only accept shares that fit within the 1,000-share limit.':'Stop buying when the monitor reports at least 1,000 shares. Earlier purchases may still be unreported.')
  ;['actual','reported','gap','over'].forEach((k,i)=>put('abgo'[i],row[k].toLocaleString('en-US')))
- const n=Math.min(160,Math.max(40,Math.ceil((result.stop+D+4)/10)*10,T)),top=Math.ceil((base.actual+100)/500)*500
+ const n=Math.min(160,Math.max(40,Math.ceil((result.stop+D+4)/10)*10)),top=Math.ceil((base.actual+100)/500)*500
  const x=i=>54+586*i/n,y=v=>194-174*v/top
- let s=''
+ time.max=n;let s=''
  function line(x1,y1,x2,y2,c,d=''){s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-dasharray="'+d+'"/>'}
  function label(x,y,t){s+='<text x="'+x+'" y="'+y+'" fill="#c3d6d9" font-size="13">'+t+'</text>'}
  for(let v=0;v<=top;v+=top>2500?1000:500){line(54,y(v),640,y(v),'#355057');label(8,y(v)+4,v)}
@@ -69,11 +69,11 @@ function draw(){
  put('end','AXIS 0–'+n+' ms')
  put('insight','Full run  •  Peak unreported position: '+result.peak+' shares. With these settings, the monitor alone allows '+base.actual+' shares. The pre-trade cap holds purchases to 1,000 and prevents '+base.over+' excess shares.')
 }
-function focusRun(){pause();time.value=Math.min(160,Math.ceil(1000/rate.value)-1+Math.max(0,delay.value-1));draw()}
+function focusRun(){pause();time.max=160;time.value=Math.min(160,Math.ceil(1000/rate.value)-1+Math.max(0,delay.value-1));draw()}
 for(const input of [rate,delay,cap])input.oninput=focusRun
 time.oninput=()=>{pause();draw()}
 el('reset').onclick=()=>{delay.value=10;rate.value=50;cap.checked=false;focusRun()}
-el('play').onclick=()=>{if(timer)return pause();time.value=0;draw();put('play','Ⅱ Pause');timer=setInterval(()=>{time.value++;draw();if(+time.value>=simulate(+rate.value,+delay.value,cap.checked).stop+(+delay.value)+2)pause()},150)}
+el('play').onclick=()=>{if(timer)return pause();time.value=0;draw();put('play','Pause');timer=setInterval(()=>{time.value++;draw();if(+time.value>=simulate(+rate.value,+delay.value,cap.checked).stop+(+delay.value)+2)pause()},150)}
 el('csv').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([['ms,actual,reported,gap,over,delay_ms,shares_per_ms,cap',...rows.map(r=>[...Object.values(r),delay.value,rate.value,cap.checked].join(','))].join('\n')],{type:'text/csv'}));link.download='RiskBlind.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 document.querySelector('a').onclick=()=>el('study').open=true
 focusRun()

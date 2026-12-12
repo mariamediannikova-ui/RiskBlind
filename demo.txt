@@ -1,0 +1,8 @@
+In twenty twelve, Knight Capital lost over four hundred and sixty million dollars. The S E C found that faulty software failed to recognize completed orders. What happens when a monitor falls behind?
+Risk Blind lets students test that question. This is a fictional example, not a reconstruction. We buy fifty shares every millisecond. Reports arrive ten milliseconds later. Here, five hundred shares have traded, and the monitor still shows zero.
+At nineteen milliseconds, the real position reaches our limit of one thousand shares. The monitor sees only half of them.
+Watch the two numbers on the right. Five hundred shares are unreported, but only four hundred and fifty are over the limit. Those are different risks.
+Now the monitor sees a thousand shares and stops buying. The actual position is already fourteen hundred and fifty.
+Eventually the reports catch up. The information gap disappears. The excess position remains.
+Now turn on the pre trade cap. We check every purchase against the actual position. The excess is gone, even though reports are still delayed. Students can change the delay and export every step to check their predictions.
+Why revisit this after the headlines? In twenty twenty five, FINRA still discussed testing order controls under different scenarios. Specialized tools already model latency. Risk Blind gives students a way to explore this distinction without writing code or accessing a trading system.
