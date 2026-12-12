@@ -1,0 +1,17 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RiskBlind • After the Headlines</title>
+<script>
+// At each millisecond, process earlier reports before the next batch.
+// With zero delay, the current batch is reported immediately after execution.
+function simulate(rate,delay,cap){
+ const rows=[];let actual=0,reported=0,stop=null
+ for(let ms=0;ms<=120;ms++){
+   if(delay) reported=rows[ms-delay]?.actual??0
+   if(reported>=1000 && stop===null)stop=ms
+   if(stop===null)actual+=cap?Math.min(rate,1000-actual):rate
+   if(!delay)reported=actual
+   if(reported>=1000 && stop===null)stop=ms
+   rows.push({ms,actual,reported,gap:actual-reported,over:Math.max(0,actual-1000)})
+ }
+ return {rows,stop,peak:Math.max(...rows.map(r=>r.gap))}
+}
+</script>
