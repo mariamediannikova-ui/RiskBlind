@@ -4,7 +4,7 @@
 // With zero delay, the current batch is reported immediately after execution.
 function simulate(rate,delay,cap){
  const rows=[];let actual=0,reported=0,stop=null
- for(let ms=0;ms<=120;ms++){
+ for(let ms=0;ms<=160;ms++){
    if(delay) reported=rows[ms-delay]?.actual??0
    if(reported>=1000 && stop===null)stop=ms
    if(stop===null)actual+=cap?Math.min(rate,1000-actual):rate
