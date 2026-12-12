@@ -5,4 +5,6 @@ Watch the two numbers on the right. Five hundred shares are unreported, but only
 Now the monitor sees a thousand shares and stops buying. The actual position is already fourteen hundred and fifty.
 Eventually the reports catch up. The information gap disappears. The excess position remains.
 Now turn on the pre trade cap. We check every purchase against the actual position. The excess is gone, even though reports are still delayed. Students can change the delay and export every step to check their predictions.
-Why revisit this after the headlines? In twenty twenty five, FINRA still discussed testing order controls under different scenarios. Specialized tools already model latency. Risk Blind gives students a way to explore this distinction without writing code or accessing a trading system.
+Compare the same instant in both runs. A two dollar price drop would cost nine hundred dollars on the extra shares alone. The capped position still carries price risk.
+Try the classroom challenge. Can the monitor be accurate while the position is over its limit? Predict the answer, then check both readings.
+The S E C and the British regulator document different trading failures. Specialized tools like H F T Backtest model delays. Risk Blind brings one lesson into a classroom, without code or live market data.

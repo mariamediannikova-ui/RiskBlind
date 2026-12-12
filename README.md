@@ -25,3 +25,9 @@ One batch per integer millisecond starting at zero. Reports due before each purc
 ## Disclosure
 
 Prior work: Maria's academic research on HFT and colocation informed the topic. No previous application code was imported. OpenAI Codex generated the implementation, tests, draft research synthesis, demo script and video assembly from participant direction. The demo uses synthetic English narration via Flite. The simulator uses deterministic arithmetic and no AI inference.
+
+## Classroom extension
+
+At 28 ms, compare the two rows. A hypothetical $2 drop applied only to the 450 excess shares produces $900 of incremental downside. The capped position still has ordinary price exposure. The price setting has no impact on order flow. CSV exports the selected control only. Try the challenge, then change the delay to zero and the batch size to 60. Can a whole batch still carry the position over 1,000?
+
+The [UK FCA's 2024 enforcement account](https://www.fca.org.uk/news/press-releases/fca-fines-cgml-27-million) describes a distinct May 2022 error involving $1.4 billion in executed sales. This is trading value, not loss. The case motivates comparing controls, not the specific delay used here.
