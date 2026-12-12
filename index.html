@@ -17,14 +17,16 @@ function simulate(rate,delay,cap){
 </script>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1190px;padding:0 4% 60px;background:#f4f5ef;color:#142c31;font:16px/1.45 Arial,sans-serif}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bec9c3;padding:18px 0;font-size:21px;letter-spacing:-1px}small,output{font: bold 12px monospace;letter-spacing:1px}a{color:#07655c}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.05em;line-height:1.05;margin:28px 0 10px}p{max-width:850px;margin:10px 0 20px}main{display:grid;grid-template-columns:260px 1fr;gap:16px}aside,article,details{border-radius:18px;background:white;padding:22px;min-width:0}article{background:#102e35;color:#fff}button{font:inherit;cursor:pointer;border:1px solid #acbdb9;border-radius:9px;padding:9px 13px;background:transparent;color:inherit}button:hover{outline:2px solid #55b49c}#play{background:#aeefbf;color:#112c30;font-weight:bold;border:0}label{display:block;margin:22px 0;font-size:15px}input{accent-color:#097565;cursor:pointer}input[type=range]{width:100%;margin:14px 0 0}output{float:right;color:#006858}aside p,details,footer{font-size:14px}aside p{color:#526562}.metrics{display:flex;justify-content:space-between;gap:6px;margin-top:15px;font-size:14px}.metrics b{display:block;font-size:clamp(21px,3vw,36px);font-variant-numeric:tabular-nums}.lime{color:#adf2bf}.blue{color:#8dcaff}.orange{color:#ffad83}svg{width:100%;display:block}#time{accent-color:#adefc1;margin:0}section{padding:18px 0;border-bottom:1px solid #bccac4;margin-bottom:18px}summary{cursor:pointer;font-weight:bold;font-size:17px}footer{margin-top:20px} @media(max-width:790px){main{grid-template-columns:1fr}aside,article{padding:15px}label{margin:12px 0}.metrics{font-size:12px}header small{font-size:10px}}
+
+body{background:#f5f6f2;max-width:1320px}header b{font-size:24px}header{padding:13px 0}h1{margin:21px 0 8px}aside,details,.panel{border:1px solid #dbe1dc}article{background:linear-gradient(125deg,#0b3037,#10252e)}aside,article{padding:20px}button{font-size:14px;font-weight:bold}aside label{margin:17px 0}aside p{min-height:60px}#time{margin:0 3% 10px 8%;width:89%}.panel{background:white;padding:20px;border-radius:17px;margin:16px 0}h2{margin:4px 0 10px;font-size:24px;letter-spacing:-.7px}.panel p{margin:6px 0}table{width:100%;font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse}th,td{padding:10px 4px;border-bottom:1px solid #dde6e2}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#486365}tr.active{background:#e3f6ee}#quiz{background:#e6eee8}#feedback{font-weight:bold;color:#11513e}#quiz button{margin:6px 5px 6px 0;background:white}#quiz button:hover{background:#d7f6eb}#insight{border:none;margin:0;padding:8px 0;font-size:15px}.jump{margin:8px 0;display:flex;gap:6px}.jump button{padding:6px 8px;background:#eef5f3;border:0;color:#154742}#study p{max-width:95ch}#study{font-size:16px}#study:target{border-color:#087561}#status{font-size:14px}a{font-weight:bold}.money{color:#8c4028} @media(max-width:650px){table{font-size:13px}th{font-size:11px}.panel{padding:12px}th,td{padding:7px 2px}aside p{min-height:0}.metrics{gap:2px}#end{display:none}}
 </style>
-<header><b>◩ RiskBlind</b><small>AFTER THE HEADLINES &nbsp; / &nbsp; 01 AUG 2012</small><a href="#study" style="font-size:15px;letter-spacing:0">Case notes ↓</a></header>
-<h1>What can a risk monitor miss?</h1>
+<header><b><span style="color:#078164">◩</span> RiskBlind</b><small>AFTER THE HEADLINES &nbsp; / &nbsp; 01 AUG 2012</small><a href="#study" style="font-size:15px;letter-spacing:0">Case notes ↓</a></header>
+<h1>How far behind is the monitor?</h1>
 <p>Knight Capital lost over $460 million in 2012. Explore a related question in this fictional trading lab. How far can buying continue while the monitor waits for execution reports?</p>
-<main><aside><small>EXPERIMENT &nbsp; / &nbsp; 01</small>
+<main><aside><small>SIMULATION SETTINGS</small>
 <label>Report delay <output id=d></output><input id=delay type=range min=0 max=30 value=10></label>
 <label>Shares per ms <output id=r></output><input id=rate type=range min=10 max=100 step=10 value=50></label>
-<label><input type=checkbox id=cap> <b>Pre-trade cap</b></label>
+<div class=jump><button id=instant>0 ms</button><button id=normal>10 ms</button><button id=slow>30 ms</button></div><label><input type=checkbox id=cap> <b>Pre-trade cap</b></label>
 <p id=rule></p>
 <div class=row><button id=reset>Reset</button><button id=csv>↓ CSV</button></div></aside>
 <article><div class=row><small>POSITION &nbsp; / &nbsp; SHARES</small><small id=clock></small></div>
@@ -32,18 +34,27 @@ function simulate(rate,delay,cap){
 <svg viewBox="0 0 660 230" role=img aria-label="Actual and reported shares over time with a horizontal 1000 share limit" id=chart></svg>
 <input aria-label="Inspect millisecond" id=time type=range min=0 max=160 value=28>
 <div class=row><button id=play>Replay</button><span id=status></span><small id=end></small></div></article></main>
+<div class=panel><div class=row><h2>Same orders, two controls</h2><small id=stamp></small></div>
+<table><thead><tr><th>Control</th><th>Actual</th><th>Reported</th><th>Pending</th><th>Excess</th></tr></thead><tbody id=both></tbody></table>
 <section id=insight aria-live=polite></section>
+<label>Hypothetical price drop per share <output id=dollars></output><input id=shock type=range min=0 max=10 step=.25 value=2></label>
+<p class=money id=loss></p><small>ILLUSTRATION ONLY · NO PRICE FORECAST</small></div>
+<div class=panel id=quiz><small>60-SECOND CHALLENGE</small><h2>Can the monitor be right while the position is wrong?</h2>
+<p>Start with 50 shares per millisecond, a 10 ms delay and no pre-trade cap. Once all reports arrive, what remains at 38 ms?</p>
+<button data-answer=0>Nothing pending or excess</button><button data-answer=1>450 excess shares only</button><button data-answer=2>500 pending shares only</button>
+<p id=feedback role=status></p></div>
 <details id=study><summary>After the Headlines · Evidence, assumptions & limitations</summary>
 <p><b>What happened?</b> The <a href="https://www.sec.gov/newsroom/press-releases/2013-222">SEC account</a> describes defective routing software that failed to recognize completed fills. Over four million orders followed just 212 customer orders in 45 minutes. This model isolates delayed reporting. It does not reproduce the software defect or estimate historical losses.</p>
+<p><b>Ten years later.</b> In a different incident in May 2022, a trader intended to sell $58 million of equities. The <a href="https://www.fca.org.uk/news/press-releases/fca-fines-cgml-27-million">UK FCA reported in 2024</a> that $1.4 billion traded before cancellation. That is transaction value, not loss. This case illustrates the consequences of ineffective controls. Neither case establishes that a fixed reporting delay caused the incident.</p>
 <p><b>What remains?</b> <a href="https://www.finra.org/rules-guidance/guidance/reports/2025-finra-annual-regulatory-oversight-report/market-access-rule">FINRA’s 2025 guidance</a> discusses testing controls across different scenarios. <a href="https://hft.readthedocs.io/en/latest/latency_models.html">HftBacktest</a> already models latency. Our narrower question is whether students can explain why limiting purchases and seeing a current position are different tasks. Try predicting which metric stays above zero with the cap on.</p>
 <p><b>Model.</b> Start flat. At each millisecond from zero, read reports due, then buy one fully filled batch unless reported shares have reached 1,000. Zero delay reports immediately after each batch. The optional cap checks actual shares before buying and trims the batch. The shaded area separates actual and reported positions. Drag the timeline to inspect a sample. CSV includes the full 161 samples.</p>
 <p>All settings are synthetic. No sales, partial fills, queueing, price moves or network variability. A gap measures shares awaiting confirmation, not a dollar loss. A perfect cap assumes immediate knowledge of every accepted share. Educational use only.</p></details>
-<footer>RiskBlind &nbsp; / &nbsp; Blindspot Hackathon 2026 &nbsp; · &nbsp; Synthetic data &nbsp; · &nbsp; Built with OpenAI Codex</footer>
+<footer>Maria Mediannikova &nbsp; · &nbsp; RiskBlind &nbsp; / &nbsp; Blindspot Hackathon 2026 &nbsp; · &nbsp; Synthetic data &nbsp; · &nbsp; Built with OpenAI Codex</footer>
 <script>
 const el=id=>document.getElementById(id),put=(id,s)=>el(id).textContent=s
 const delay=el('delay'),rate=el('rate'),cap=el('cap'),time=el('time')
-let timer,rows
-function pause(){clearInterval(timer);timer=null;put('play','Replay')}
+let timer,rows,resume=false
+function pause(){resume=false;clearInterval(timer);timer=null;put('play','Replay')}
 function draw(){
  const D=+delay.value,R=+rate.value,C=cap.checked,T=+time.value
  const result=simulate(R,D,C);rows=result.rows
@@ -67,13 +78,25 @@ function draw(){
  el('chart').innerHTML=s
  put('status',T>=result.stop?'Stop signal received':C&&row.actual===1000?'Cap blocking buys':'Buying')
  put('end','AXIS 0–'+n+' ms')
+ const pair=[false,true].map(c=>simulate(R,D,c).rows[T])
+ put('stamp','AT '+T+' ms · SHARES')
+ el('both').innerHTML=pair.map((q,i)=>'<tr class="'+(i===+C?'active':'')+'"><td>'+['Monitor only','Pre-trade cap'][i]+'</td>'+[q.actual,q.reported,q.gap,q.over].map(v=>'<td>'+v.toLocaleString('en-US')+'</td>').join('')+'</tr>').join('')
+ const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'}), shock=+el('shock').value
+ put('dollars',money(shock))
+ put('loss','If the price falls now, the loss on shares above the limit alone would be '+money(pair[0].over*shock)+' with monitoring alone and $0 with the cap. Both positions still carry price risk.')
  put('insight','Full run  •  Peak unreported position: '+result.peak+' shares. With these settings, the monitor alone allows '+base.actual+' shares. The pre-trade cap holds purchases to 1,000 and prevents '+base.over+' excess shares.')
 }
 function focusRun(){pause();time.max=160;time.value=Math.min(160,Math.ceil(1000/rate.value)-1+Math.max(0,delay.value-1));draw()}
+el('shock').oninput=draw
+for(const [key,v] of [['instant',0],['normal',10],['slow',30]])el(key).onclick=()=>{delay.value=v;focusRun()}
+for(const btn of document.querySelectorAll('[data-answer]'))btn.onclick=()=>{
+ el('reset').click();time.value=38;draw()
+ put('feedback',(btn.dataset.answer==='1'?'Correct. ':'Check the two rows above. ')+'At 38 ms both readings show 1,450. Pending = 0, but 1,450 − 1,000 leaves 450 excess shares. Reports can catch up without reversing a purchase.')
+}
 for(const input of [rate,delay,cap])input.oninput=focusRun
 time.oninput=()=>{pause();draw()}
-el('reset').onclick=()=>{delay.value=10;rate.value=50;cap.checked=false;focusRun()}
-el('play').onclick=()=>{if(timer)return pause();time.value=0;draw();put('play','Pause');timer=setInterval(()=>{time.value++;draw();if(+time.value>=simulate(+rate.value,+delay.value,cap.checked).stop+(+delay.value)+2)pause()},150)}
+el('reset').onclick=()=>{el('shock').value=2;delay.value=10;rate.value=50;cap.checked=false;focusRun()}
+el('play').onclick=()=>{if(timer){pause();resume=true;put('play','Resume');return}if(!resume)time.value=0;resume=false;draw();put('play','Pause');timer=setInterval(()=>{time.value++;draw();if(+time.value>=simulate(+rate.value,+delay.value,cap.checked).stop+(+delay.value)+2)pause()},150)}
 el('csv').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([['ms,actual,reported,gap,over,delay_ms,shares_per_ms,cap',...rows.map(r=>[...Object.values(r),delay.value,rate.value,cap.checked].join(','))].join('\n')],{type:'text/csv'}));link.download='RiskBlind.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 document.querySelector('a').onclick=()=>el('study').open=true
 focusRun()
